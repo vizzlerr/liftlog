@@ -80,11 +80,35 @@ th{color:var(--mute);font-weight:500}
 .datebar input{text-align:center}
 .tag{font-size:12px;padding:2px 8px;border-radius:99px;font-weight:700}
 .tag{font-family:var(--gta);font-weight:900;font-size:15px;letter-spacing:.03em;text-transform:uppercase;border-radius:4px;padding:1px 8px}.up{background:#fff;color:#000}.hold{background:transparent;color:#fff;border:1.5px solid #fff}.down{background:#fff;color:#000;text-decoration:line-through}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.lvl{display:flex;align-items:center;gap:8px;background:transparent;border:0;padding:0;min-height:44px}
+.lvl .badge{font-family:var(--gta);font-weight:900;font-size:22px;line-height:1;background:#fff;color:#000;padding:6px 10px 4px;border-radius:6px;transform:skew(-6deg)}
+.xpwrap{padding:4px 18px 6px;max-width:640px;margin:0 auto}
+.xpbar{height:10px;background:#1a1a1a;border:1px solid #333;border-radius:99px;overflow:hidden}
+.xpbar i{display:block;height:100%;background:#fff;border-radius:99px;transition:width .6s ease}
+.xpmeta{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
+.xpmeta b{font-family:var(--gta);font-weight:900;color:#fff;font-size:16px;letter-spacing:.02em}
+.lvlup{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.92);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.lvlup.show{display:flex}
+.lvlup h3{font-family:var(--gta);font-weight:900;font-size:78px;line-height:.95;margin:0;color:#fff;text-shadow:4px 4px 0 #000,6px 6px 0 #555;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.lvlup .big{font-family:var(--gta);font-weight:900;font-size:120px;line-height:1;margin:8px 0 0}
+.lvlup p{font-family:var(--gta);font-weight:700;font-size:26px;margin:6px 0 0;color:#ccc;letter-spacing:.02em}
+.lvlup small{margin-top:30px;color:#777}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.ranks{display:grid;gap:6px;margin-top:8px}
+.ranks div{display:flex;justify-content:space-between;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+.ranks div.me{border-color:#fff;background:#fff;color:#000;font-weight:700}
+.ranks div.locked{color:#555}
+.earn{margin:6px 0 0;padding-left:18px;font-size:15px}.earn li{margin:3px 0}
+.log{display:grid;gap:6px;margin-top:6px}
+.log div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.log b{font-family:var(--gta);font-weight:900;font-size:18px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header><h1 id="title">Workout</h1><span class="muted" id="unitLbl"></span></header>
+<header><h1 id="title">Workout</h1><button class="lvl" id="lvlBtn" aria-label="Level and XP"><span class="badge" id="lvlBadge">LVL 1</span></button></header>
+<div class="xpwrap" id="xpWrap"><div class="xpbar"><i id="xpFill" style="width:0"></i></div><div class="xpmeta"><span id="xpRank"></span><span id="xpNum"></span></div></div>
+<div class="lvlup" id="lvlUp"><h3>LEVEL UP</h3><div class="big" id="luNum"></div><p id="luRank"></p><small>Tap to continue</small></div>
 <main id="view"></main>
 
 <nav>
@@ -147,6 +171,49 @@ function recommend(name,before){
   const target=Math.min(c.repMax,minR+1);
   return{kind:'hold',weight:top,reps:target,text:`Stay at <b>${top} ${u}</b>. Aim for <b>${target}+ reps</b> on every set. Get all sets to ${c.repMax} and the weight goes up.`}
 }
+/* ---------- XP & levels ---------- */
+const RANKS=[[1,'Rookie'],[5,'Gym Rat'],[10,'Grinder'],[15,'Iron Hustler'],[20,'Heavy Hitter'],[25,'Enforcer'],[30,'Boss'],[40,'Kingpin'],[50,'Legend'],[75,'Mythic']];
+const rankFor=l=>RANKS.filter(r=>l>=r[0]).pop()[1];
+const needFor=l=>100+50*(l-1); // XP to go from level l to l+1
+function levelInfo(xp){let l=1,base=0;while(xp>=base+needFor(l)){base+=needFor(l);l++}return{level:l,into:xp-base,need:needFor(l),rank:rankFor(l)}}
+function computeXP(){
+  const best={},bestW={},log=[];let total=0,prs=0,streak=0,prevDate=null,maxStreak=0;
+  const daysBetween=(a,b)=>{const p=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};return Math.round((p(b)-p(a))/864e5)};
+  const volDiv=S().unit==='kg'?45:100;
+  db.workouts.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(w=>{
+    const exs=w.exercises.map(e=>({name:e.name,sets:valid(e.sets)})).filter(e=>e.sets.length);
+    if(!exs.length)return;
+    let xp=50;const notes=[];
+    streak=prevDate&&daysBetween(prevDate,w.date)<=4?streak+1:1;prevDate=w.date;maxStreak=Math.max(maxStreak,streak);
+    const sb=10*Math.min(streak-1,10);if(sb){xp+=sb;notes.push(`Streak x${streak}`)}
+    exs.forEach(e=>{const k=e.name.toLowerCase();
+      e.sets.forEach(x=>{xp+=10+Math.min(30,Math.floor((+x.weight||0)*(+x.reps)/volDiv))});
+      const top=Math.max(...e.sets.map(x=>e1rm(+x.weight||0,+x.reps))),tw=Math.max(...e.sets.map(x=>+x.weight||0));
+      if(!(k in best)){xp+=25;notes.push(`New: ${e.name}`)}
+      else{if(top>best[k]+0.01){xp+=100;prs++;notes.push(`PR: ${e.name}`)}
+        if(tw>bestW[k]){xp+=50;notes.push(`Weight up: ${e.name}`)}}
+      best[k]=Math.max(best[k]||0,top);bestW[k]=Math.max(bestW[k]||0,tw)});
+    total+=xp;log.push({date:w.date,xp,notes})});
+  return{total,prs,streak,maxStreak,log,workouts:log.length}
+}
+let xpState=computeXP();
+function updateXPBar(){const L=levelInfo(xpState.total);
+  $('#lvlBadge').textContent='LVL '+L.level;$('#xpRank').textContent=L.rank;
+  $('#xpNum').innerHTML=`<b>${L.into.toLocaleString()}</b> / ${L.need.toLocaleString()} XP`;
+  $('#xpFill').style.width=Math.min(100,L.into/L.need*100)+'%'}
+function checkXP(){const before=xpState,bl=levelInfo(before.total).level;xpState=computeXP();const gain=xpState.total-before.total;updateXPBar();
+  const al=levelInfo(xpState.total).level;
+  if(al>bl){$('#luNum').textContent=al;$('#luRank').textContent=rankFor(al);$('#lvlUp').classList.add('show');clearTimeout(checkXP._h);checkXP._h=setTimeout(()=>$('#lvlUp').classList.remove('show'),3500);return}
+  if(gain>0)toast(xpState.prs>before.prs?`NEW RECORD  +${gain} XP`:`+${gain} XP`)}
+$('#lvlUp').onclick=()=>$('#lvlUp').classList.remove('show');
+$('#lvlBtn').onclick=()=>{const L=levelInfo(xpState.total);
+  sheet(`<div style="max-height:75vh;overflow:auto"><div class="row"><span class="badge" style="font-family:var(--gta);font-weight:900;font-size:40px;background:#fff;color:#000;padding:6px 14px 2px;border-radius:8px;transform:skew(-6deg);display:inline-block">LVL ${L.level}</span><div class="grow" style="padding-left:10px"><h2 style="margin:0">${esc(L.rank)}</h2><div class="muted">${xpState.total.toLocaleString()} total XP · ${(L.need-L.into).toLocaleString()} XP to level ${L.level+1}</div></div></div>
+  <div class="xpbar" style="margin-top:12px"><i style="width:${L.into/L.need*100}%"></i></div>
+  <div class="stat"><div><b>${xpState.workouts}</b><span class="muted">Workouts</span></div><div><b>${xpState.prs}</b><span class="muted">Records</span></div><div><b>${xpState.maxStreak}</b><span class="muted">Best streak</span></div></div>
+  <h2>How to earn XP</h2><ul class="earn"><li>Finish a workout: <b>+50</b></li><li>Every set: <b>+10</b>, plus up to +30 for heavy volume</li><li>New exercise: <b>+25</b></li><li>Lift heavier than ever on an exercise: <b>+50</b></li><li>New record (best estimated 1-rep max): <b>+100</b></li><li>Streak: <b>+10</b> per workout in a row (up to +100), with no more than 4 days between workouts</li></ul>
+  <h2>Ranks</h2><div class="ranks">${RANKS.map((r,i)=>{const nx=RANKS[i+1],me=L.level>=r[0]&&(!nx||L.level<nx[0]);return`<div class="${me?'me':L.level<r[0]?'locked':''}"><span>${r[1]}</span><span>Level ${r[0]}+</span></div>`}).join('')}</div>
+  ${xpState.log.length?`<h2>Recent XP</h2><div class="log">${xpState.log.slice(-10).reverse().map(x=>`<div><span>${esc(fmtDate(x.date))}${x.notes.length?`<br><span class="muted">${esc(x.notes.join(' · '))}</span>`:''}</span><b>+${x.xp}</b></div>`).join('')}</div>`:''}
+  <div class="btns"><button class="pri" id="xpClose">Close</button></div></div>`);$('#xpClose').onclick=closeSheet};
 const lastSummary=(name,before)=>{const s=sessions(name,before)[0];return s?`Last (${fmtDate(s.date)}): `+s.sets.map(x=>`${+x.weight||0}×${x.reps}`).join(', '):''};
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1600)}
@@ -156,8 +223,9 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeSheet()})
 function confirmBox(msg,ok){sheet(`<p style="margin:0 0 4px;font-weight:600">${esc(msg)}</p><div class="btns"><button id="cNo">Cancel</button><button class="pri" id="cYes" style="background:#fff;color:#000">Delete</button></div>`);$('#cNo').onclick=closeSheet;$('#cYes').onclick=()=>{closeSheet();ok()}}
 
 function render(){
+  if(!render._quiet){const t=computeXP();if(t.total<xpState.total)xpState=t}
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
-  $('#unitLbl').textContent=memOnly?'⚠ not saving':S().unit;
+  updateXPBar();
   $('#exlist').innerHTML=allNames().map(n=>`<option value="${esc(n)}">`).join('');
   ({log:renderLog,history:renderHistory,progress:renderProgress,settings:renderSettings})[tab]();
 }
@@ -197,7 +265,7 @@ function renderLog(){
   const rp=$('#repeat');rp&&(rp.onclick=()=>repeatLast(rp.dataset.date));
   $('#view').oninput=e=>{const i=e.target;if(!i.dataset.f)return;const ei=+i.closest('[data-ei]').dataset.ei,si=+i.closest('[data-si]').dataset.si;
     const v=i.value===''?'':+i.value;getW(curDate).exercises[ei].sets[si][i.dataset.f]=v;save()};
-  $('#view').onchange=e=>{if(e.target.dataset.f)render()};
+  $('#view').onchange=e=>{if(e.target.dataset.f){render();checkXP()}};
   $('#view').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const ei=+b.closest('[data-ei]').dataset.ei,w=getW(curDate),ex=w.exercises[ei];
     if(b.dataset.act==='addSet'){const last=ex.sets[ex.sets.length-1],r=recommend(ex.name,curDate);
       ex.sets.push(last?{weight:last.weight,reps:''}:{weight:r.weight??'',reps:''});save();render();
@@ -206,7 +274,7 @@ function renderLog(){
       const step=k==='weight'?exCfg(ex.name).inc:1,dir=b.dataset.act==='inc'?1:-1;
       let cur=s[k]===''||s[k]==null?(k==='reps'?(recommend(ex.name,curDate).reps||0):0):+s[k];
       if(k==='reps'&&(s[k]===''||s[k]==null)&&dir>0){}else cur=Math.max(0,Math.round((cur+dir*step)*100)/100);
-      s[k]=cur;save();b.parentNode.querySelector('input').value=cur;return}
+      s[k]=cur;save();b.parentNode.querySelector('input').value=cur;clearTimeout(checkXP._t);checkXP._t=setTimeout(checkXP,900);return}
     if(b.dataset.act==='delSet'){ex.sets.splice(+b.closest('[data-si]').dataset.si,1);save();render()}
     if(b.dataset.act==='delEx')confirmBox(`Remove ${ex.name} from this workout?`,()=>{w.exercises.splice(ei,1);cleanup();save();render()});
     if(b.dataset.act==='up'&&ei>0){[w.exercises[ei-1],w.exercises[ei]]=[w.exercises[ei],w.exercises[ei-1]];save();render()}
