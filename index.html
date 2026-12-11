@@ -14,10 +14,12 @@
 <style>
 :root{--bg:#111418;--card:#1b2027;--line:#2a313b;--ink:#eef1f5;--mute:#8d97a5;--acc:#ff6b2c;--good:#3ecf8e;--warn:#f5b942;--bad:#ff5d5d}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
-body{padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom));overflow-x:clip}
-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}
-h1{font-size:28px;margin:0;letter-spacing:-.02em}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+body{padding:calc(env(safe-area-inset-top) + 4px) env(safe-area-inset-right) calc(84px + env(safe-area-inset-bottom)) env(safe-area-inset-left);overflow-x:clip;overscroll-behavior-y:none;-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+header{display:flex;align-items:flex-end;justify-content:space-between;padding:10px 18px 4px;min-height:52px}
+h1{font-size:34px;margin:0;letter-spacing:-.02em;line-height:1.1}
 h2{font-size:20px;margin:18px 0 8px}
 main{padding:0 14px;max-width:640px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
@@ -35,15 +37,23 @@ button:active{transform:scale(.97)}
 .rec{margin:8px 0 10px;padding:10px 12px;border-radius:10px;background:#231a14;border:1px solid #4a2c19;font-size:15px}
 .rec b{color:var(--acc)}
 .sets{display:grid;gap:6px}
-.set{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center}
+.set{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 34px;gap:6px;align-items:center}
+.step{display:grid;grid-template-columns:38px minmax(0,1fr) 38px;border:1px solid var(--line);border-radius:12px;background:#0d1014;overflow:hidden}
+.step input{border:0;border-radius:0;background:transparent;font-size:20px;font-weight:700;padding:10px 2px;min-height:50px}
+.step input:focus{outline:none;background:#1a1f26}
+.step button{background:#232a33;border-radius:0;padding:0;min-height:50px;font-size:22px;font-weight:500;color:var(--ink)}
+.step button:active{background:var(--acc);color:#1a0a02;transform:none}
+.set>.danger{padding:0;min-width:34px}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .set .n{color:var(--mute);text-align:center;font-weight:700}
 .set label{display:block}
 .hdr{font-size:12px;color:var(--mute);text-transform:none}
 input[type=number]{text-align:center}
 nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(17,20,24,.96);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:5}
-nav button{background:transparent;border-radius:0;color:var(--mute);min-height:58px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button{background:transparent;border-radius:0;color:var(--mute);min-height:62px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav button.on{color:var(--acc)}
-nav svg{width:22px;height:22px}
+nav svg{width:26px;height:26px}
+@media (orientation:landscape){nav{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}}
 .hist{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .chip{font-size:13px;background:#0d1014;border:1px solid var(--line);border-radius:99px;padding:3px 10px}
@@ -166,8 +176,8 @@ function renderLog(){
         <div class="rec">${r.kind!=='new'?`<span class="tag ${r.kind}">${r.kind==='up'?'Go up':r.kind==='down'?'Back off':'Stay'}</span> `:''}${r.text}</div>
         <div class="set hdr"><span></span><span style="text-align:center">Weight (${u})</span><span style="text-align:center">Reps</span><span></span></div>
         <div class="sets">${ex.sets.map((s,si)=>`<div class="set" data-si="${si}"><span class="n">${si+1}</span>
-          <input type="number" inputmode="decimal" step="any" min="0" value="${s.weight??''}" data-f="weight" aria-label="Set ${si+1} weight">
-          <input type="number" inputmode="numeric" min="0" value="${s.reps??''}" data-f="reps" aria-label="Set ${si+1} reps">
+          <div class="step"><button data-act="dec" data-k="weight" aria-label="Less weight">−</button><input type="number" inputmode="decimal" step="any" min="0" value="${s.weight??''}" data-f="weight" aria-label="Set ${si+1} weight"><button data-act="inc" data-k="weight" aria-label="More weight">+</button></div>
+          <div class="step"><button data-act="dec" data-k="reps" aria-label="Fewer reps">−</button><input type="number" inputmode="numeric" min="0" value="${s.reps??''}" data-f="reps" aria-label="Set ${si+1} reps" placeholder="${r.reps??''}"><button data-act="inc" data-k="reps" aria-label="More reps">+</button></div>
           <button class="danger" data-act="delSet" aria-label="Delete set">✕</button></div>`).join('')}</div>
         <div class="row" style="margin-top:8px"><button class="grow" data-act="addSet">+ Add set</button></div>
       </div>`});
@@ -189,6 +199,11 @@ function renderLog(){
     if(b.dataset.act==='addSet'){const last=ex.sets[ex.sets.length-1],r=recommend(ex.name,curDate);
       ex.sets.push(last?{weight:last.weight,reps:''}:{weight:r.weight??'',reps:''});save();render();
       const ins=document.querySelectorAll(`[data-ei="${ei}"] [data-f="reps"]`);ins[ins.length-1]?.focus()}
+    if(b.dataset.act==='inc'||b.dataset.act==='dec'){const si=+b.closest('[data-si]').dataset.si,k=b.dataset.k,s=ex.sets[si];
+      const step=k==='weight'?exCfg(ex.name).inc:1,dir=b.dataset.act==='inc'?1:-1;
+      let cur=s[k]===''||s[k]==null?(k==='reps'?(recommend(ex.name,curDate).reps||0):0):+s[k];
+      if(k==='reps'&&(s[k]===''||s[k]==null)&&dir>0){}else cur=Math.max(0,Math.round((cur+dir*step)*100)/100);
+      s[k]=cur;save();b.parentNode.querySelector('input').value=cur;return}
     if(b.dataset.act==='delSet'){ex.sets.splice(+b.closest('[data-si]').dataset.si,1);save();render()}
     if(b.dataset.act==='delEx')confirmBox(`Remove ${ex.name} from this workout?`,()=>{w.exercises.splice(ei,1);cleanup();save();render()});
     if(b.dataset.act==='up'&&ei>0){[w.exercises[ei-1],w.exercises[ei]]=[w.exercises[ei],w.exercises[ei-1]];save();render()}
@@ -306,6 +321,20 @@ function renderSettings(){
 
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;if(tab==='log'&&!getW(curDate))curDate=today();render();scrollTo(0,0)}};
 render();
+// iOS Home Screen bug: bottom:0 stops short of the real screen bottom. Pin the nav from the top using the true screen height instead.
+const nav=document.querySelector('nav');
+function pinNav(){
+  const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  if(!standalone){nav.style.top='';nav.style.bottom='';return}
+  const portrait=matchMedia('(orientation: portrait)').matches;
+  const sh=portrait?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
+  if(sh-innerHeight>2){nav.style.bottom='auto';nav.style.top=(sh-nav.offsetHeight)+'px';document.body.style.minHeight=sh+'px'}
+  else{nav.style.top='';nav.style.bottom=''}
+}
+pinNav();
+addEventListener('resize',pinNav);addEventListener('orientationchange',()=>setTimeout(pinNav,300));
+window.visualViewport&&visualViewport.addEventListener('resize',pinNav);
+document.addEventListener('focusout',()=>setTimeout(pinNav,350));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>
