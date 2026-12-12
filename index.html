@@ -180,6 +180,30 @@ button.huge{font-size:30px;min-height:74px;width:100%;border-radius:18px;letter-
 .dstats span{color:#888;font-size:12px}
 .lvlup .dxp{font-family:var(--gta);font-weight:900;font-size:56px;color:#fff;margin:18px 0 0}
 .dpr{font-family:var(--gta);font-weight:700;font-size:19px;color:#bbb;margin-top:6px;line-height:1.35}
+button.addex{width:100%;display:flex;align-items:center;gap:10px;justify-content:flex-start;background:var(--field);color:var(--dim);font-weight:500;min-height:52px;text-align:left}
+button.addex svg{width:20px;height:20px;flex:none}
+.panel button.addex{background:#e6e6e6;color:#777}
+.picker{position:fixed;left:0;right:0;top:0;height:100vh;z-index:15;background:#000;display:none;flex-direction:column;padding-top:calc(env(safe-area-inset-top) + 10px)}
+.picker.show{display:flex}
+.phead{display:flex;gap:8px;align-items:center;padding:0 16px;max-width:640px;width:100%;margin:0 auto}
+.pkq{flex:1;display:flex;align-items:center;gap:8px;background:var(--raise);border-radius:14px;padding:0 12px;color:var(--mute)}
+.pkq svg{width:20px;height:20px;flex:none}
+.pkq input{background:transparent;border:0;padding:12px 0;min-height:50px;font-size:17px}
+.pkq input:focus{border:0}
+.pkq input::-webkit-search-cancel-button{-webkit-appearance:none}
+#pkX{background:transparent;color:#fff;padding:0 6px;font-weight:600}
+#pkCat{padding:12px 16px 8px;max-width:640px;width:100%;margin:0 auto}
+#pkList{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px calc(24px + env(safe-area-inset-bottom));max-width:640px;width:100%;margin:0 auto}
+.pk{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:transparent;border-radius:0;border-bottom:1px solid #1a1a1a;padding:10px 2px;min-height:62px;font-weight:400}
+.pk:active{background:#111;transform:none}
+.pk span{display:flex;flex-direction:column;min-width:0}
+.pk b{font-size:17px;font-weight:600}
+.pk small{font-size:13px;color:var(--mute);margin-top:2px}
+.pk em{font-style:normal;font-size:24px;color:var(--mute);width:34px;text-align:center;flex:none}
+.pk i{font-style:normal;font-size:12px;color:#000;background:#fff;border-radius:99px;padding:3px 9px;flex:none}
+.pk.added{opacity:.45}
+.pk.custom b{font-family:var(--gta);font-weight:900;font-size:20px;letter-spacing:.02em}
+.pkhead{font-size:12px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;padding:16px 2px 6px}
 @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 .ranks{display:grid;gap:4px;margin-top:8px}
 .ranks div{display:flex;justify-content:space-between;padding:10px 12px;border-radius:12px;font-size:15px;background:#181818}
@@ -209,13 +233,14 @@ button.huge{font-size:30px;min-height:74px;width:100%;border-radius:18px;letter-
   <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Settings</button>
 </nav>
 
+<div class="picker" id="picker" role="dialog" aria-label="Add exercise"><div class="phead"><div class="pkq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="pkQ" type="search" placeholder="Search 300+ exercises" autocomplete="off" autocapitalize="words" enterkeyhint="done"></div><button id="pkX">Cancel</button></div><div class="seg" id="pkCat"></div><div id="pkList"></div></div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <datalist id="exlist"></datalist>
 
 <script>
 {
-const KEY='liftlog.v1',APP_VERSION='12 (full-screen panel)';
+const KEY='liftlog.v1',APP_VERSION='13 (exercise library)';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -263,6 +288,74 @@ function recommend(name,before){
   const target=Math.min(c.repMax,minR+1);
   return{kind:'hold',weight:top,reps:target,text:`Stay at <b>${top} ${u}</b>. Aim for <b>${target}+ reps</b> on every set. Get all sets to ${c.repMax} and the weight goes up.`}
 }
+/* ---------- Exercise library ---------- */
+// Format per muscle group: "Name|Equipment|flag" (flag i = small isolation lift, uses the small weight jump)
+const LIB_SRC={
+Chest:`Barbell Bench Press|Barbell;Incline Barbell Bench Press|Barbell;Decline Barbell Bench Press|Barbell;Paused Bench Press|Barbell;Spoto Press|Barbell;Larsen Press|Barbell;Floor Press|Barbell;Dumbbell Bench Press|Dumbbell;Incline Dumbbell Press|Dumbbell;Decline Dumbbell Press|Dumbbell;Dumbbell Floor Press|Dumbbell;Squeeze Press|Dumbbell;Dumbbell Fly|Dumbbell|i;Incline Dumbbell Fly|Dumbbell|i;Dumbbell Pullover|Dumbbell|i;Cable Fly|Cable|i;Low-to-High Cable Fly|Cable|i;High-to-Low Cable Fly|Cable|i;Cable Crossover|Cable|i;Single-Arm Cable Fly|Cable|i;Pec Deck|Machine|i;Machine Chest Press|Machine;Incline Machine Press|Machine;Hammer Strength Chest Press|Machine;Smith Machine Bench Press|Smith machine;Smith Machine Incline Press|Smith machine;Landmine Press|Barbell;Push-Up|Bodyweight;Incline Push-Up|Bodyweight;Decline Push-Up|Bodyweight;Diamond Push-Up|Bodyweight;Weighted Push-Up|Plate;Chest Dip|Bodyweight;Weighted Dip|Plate;Svend Press|Plate|i`,
+Back:`Deadlift|Barbell;Sumo Deadlift|Barbell;Deficit Deadlift|Barbell;Rack Pull|Barbell;Trap Bar Deadlift|Trap bar;Barbell Row|Barbell;Pendlay Row|Barbell;Yates Row|Barbell;Seal Row|Barbell;T-Bar Row|Barbell;Meadows Row|Barbell;Landmine Row|Barbell;One-Arm Dumbbell Row|Dumbbell;Chest-Supported Dumbbell Row|Dumbbell;Kroc Row|Dumbbell;Renegade Row|Dumbbell;Kettlebell Row|Kettlebell;Seated Cable Row|Cable;Wide-Grip Cable Row|Cable;Single-Arm Cable Row|Cable;Machine Row|Machine;Chest-Supported Machine Row|Machine;Hammer Strength Row|Machine;Lat Pulldown|Cable;Wide-Grip Lat Pulldown|Cable;Close-Grip Lat Pulldown|Cable;Reverse-Grip Lat Pulldown|Cable;Single-Arm Lat Pulldown|Cable;Straight-Arm Pulldown|Cable|i;Machine Pullover|Machine|i;Pull-Up|Bodyweight;Chin-Up|Bodyweight;Neutral-Grip Pull-Up|Bodyweight;Weighted Pull-Up|Plate;Weighted Chin-Up|Plate;Assisted Pull-Up|Machine;Inverted Row|Bodyweight;Back Extension|Bodyweight;Weighted Back Extension|Plate;Superman|Bodyweight`,
+Traps:`Barbell Shrug|Barbell|i;Dumbbell Shrug|Dumbbell|i;Trap Bar Shrug|Trap bar|i;Cable Shrug|Cable|i;Smith Machine Shrug|Smith machine|i`,
+Shoulders:`Overhead Press|Barbell;Seated Barbell Press|Barbell;Push Press|Barbell;Behind-the-Neck Press|Barbell;Z Press|Barbell;Bradford Press|Barbell;Single-Arm Landmine Press|Barbell;Dumbbell Shoulder Press|Dumbbell;Seated Dumbbell Press|Dumbbell;Arnold Press|Dumbbell;Kettlebell Press|Kettlebell;Machine Shoulder Press|Machine;Smith Machine Shoulder Press|Smith machine;Dumbbell Lateral Raise|Dumbbell|i;Lean-Away Lateral Raise|Dumbbell|i;Cable Lateral Raise|Cable|i;Machine Lateral Raise|Machine|i;Front Raise|Dumbbell|i;Cable Front Raise|Cable|i;Plate Front Raise|Plate|i;Rear Delt Fly|Dumbbell|i;Rear Delt Row|Dumbbell|i;Reverse Pec Deck|Machine|i;Cable Rear Delt Fly|Cable|i;Face Pull|Cable|i;Band Pull-Apart|Band|i;Y-Raise|Dumbbell|i;Upright Row|Barbell;Dumbbell Upright Row|Dumbbell;Cable Upright Row|Cable;Handstand Push-Up|Bodyweight;Pike Push-Up|Bodyweight`,
+Biceps:`Barbell Curl|Barbell|i;EZ-Bar Curl|EZ bar|i;Dumbbell Curl|Dumbbell|i;Alternating Dumbbell Curl|Dumbbell|i;Hammer Curl|Dumbbell|i;Cross-Body Hammer Curl|Dumbbell|i;Incline Dumbbell Curl|Dumbbell|i;Preacher Curl|EZ bar|i;Dumbbell Preacher Curl|Dumbbell|i;Machine Preacher Curl|Machine|i;Machine Curl|Machine|i;Concentration Curl|Dumbbell|i;Spider Curl|Dumbbell|i;Zottman Curl|Dumbbell|i;Drag Curl|Barbell|i;21s|Barbell|i;Cable Curl|Cable|i;Rope Hammer Curl|Cable|i;Bayesian Cable Curl|Cable|i;High Cable Curl|Cable|i`,
+Triceps:`Close-Grip Bench Press|Barbell;JM Press|Barbell;Skull Crusher|EZ bar|i;Dumbbell Skull Crusher|Dumbbell|i;Tricep Pushdown|Cable|i;Rope Pushdown|Cable|i;Straight-Bar Pushdown|Cable|i;Reverse-Grip Pushdown|Cable|i;Single-Arm Pushdown|Cable|i;Overhead Cable Extension|Cable|i;Overhead Dumbbell Extension|Dumbbell|i;Seated EZ-Bar Overhead Extension|EZ bar|i;Tricep Kickback|Dumbbell|i;Cable Tricep Kickback|Cable|i;Tate Press|Dumbbell|i;Machine Tricep Extension|Machine|i;Tricep Dip|Bodyweight;Bench Dip|Bodyweight;Machine Dip|Machine;Close-Grip Push-Up|Bodyweight`,
+Forearms:`Wrist Curl|Dumbbell|i;Reverse Wrist Curl|Dumbbell|i;Barbell Wrist Curl|Barbell|i;Reverse Curl|EZ bar|i;Wrist Roller|Other|i;Plate Pinch|Plate|i;Gripper|Other|i;Dead Hang|Bodyweight;Farmer's Carry|Dumbbell;Suitcase Carry|Kettlebell`,
+Quads:`Back Squat|Barbell;High-Bar Squat|Barbell;Low-Bar Squat|Barbell;Front Squat|Barbell;Pause Squat|Barbell;Box Squat|Barbell;Safety Bar Squat|Specialty bar;Zercher Squat|Barbell;Overhead Squat|Barbell;Landmine Squat|Barbell;Goblet Squat|Dumbbell;Heel-Elevated Goblet Squat|Dumbbell;Kettlebell Goblet Squat|Kettlebell;Cyclist Squat|Dumbbell;Smith Machine Squat|Smith machine;Hack Squat|Machine;Pendulum Squat|Machine;V-Squat|Machine;Belt Squat|Machine;Leg Press|Machine;Single-Leg Leg Press|Machine;Leg Extension|Machine|i;Single-Leg Extension|Machine|i;Bulgarian Split Squat|Dumbbell;Barbell Bulgarian Split Squat|Barbell;Split Squat|Dumbbell;Walking Lunge|Dumbbell;Forward Lunge|Dumbbell;Reverse Lunge|Dumbbell;Barbell Lunge|Barbell;Step-Up|Dumbbell;Sissy Squat|Bodyweight;Spanish Squat|Band;Bodyweight Squat|Bodyweight;Jump Squat|Bodyweight;Pistol Squat|Bodyweight;Wall Sit|Bodyweight`,
+Hamstrings:`Romanian Deadlift|Barbell;Dumbbell Romanian Deadlift|Dumbbell;Single-Leg Romanian Deadlift|Dumbbell;Stiff-Leg Deadlift|Barbell;Good Morning|Barbell;Lying Leg Curl|Machine|i;Seated Leg Curl|Machine|i;Standing Leg Curl|Machine|i;Stability Ball Leg Curl|Other|i;Nordic Curl|Bodyweight;Glute-Ham Raise|Bodyweight;Cable Pull-Through|Cable`,
+Glutes:`Hip Thrust|Barbell;B-Stance Hip Thrust|Barbell;Dumbbell Hip Thrust|Dumbbell;Machine Hip Thrust|Machine;Single-Leg Hip Thrust|Bodyweight;Glute Bridge|Barbell;Bodyweight Glute Bridge|Bodyweight;Frog Pump|Bodyweight;Cable Glute Kickback|Cable|i;Glute Kickback Machine|Machine|i;Hip Abduction Machine|Machine|i;Hip Adduction Machine|Machine|i;Cable Hip Abduction|Cable|i;Banded Lateral Walk|Band|i;Fire Hydrant|Bodyweight|i;Donkey Kick|Bodyweight|i;Sumo Squat|Dumbbell;Curtsy Lunge|Dumbbell;Reverse Hyperextension|Machine;45-Degree Hip Extension|Bodyweight`,
+Calves:`Standing Calf Raise|Machine|i;Seated Calf Raise|Machine|i;Smith Machine Calf Raise|Smith machine|i;Leg Press Calf Raise|Machine|i;Donkey Calf Raise|Machine|i;Single-Leg Calf Raise|Dumbbell|i;Bodyweight Calf Raise|Bodyweight|i;Tibialis Raise|Other|i`,
+Core:`Plank|Bodyweight;Side Plank|Bodyweight;Weighted Plank|Plate;Copenhagen Plank|Bodyweight;Crunch|Bodyweight;Reverse Crunch|Bodyweight;Bicycle Crunch|Bodyweight;Oblique Crunch|Bodyweight;Cable Crunch|Cable|i;Machine Crunch|Machine|i;Sit-Up|Bodyweight;Decline Sit-Up|Bodyweight;Hanging Leg Raise|Bodyweight;Hanging Knee Raise|Bodyweight;Captain's Chair Leg Raise|Machine;Lying Leg Raise|Bodyweight;Toes-to-Bar|Bodyweight;Ab Wheel Rollout|Other;Russian Twist|Plate;V-Up|Bodyweight;Flutter Kick|Bodyweight;Dragon Flag|Bodyweight;Hollow Hold|Bodyweight;L-Sit|Bodyweight;Dead Bug|Bodyweight;Bird Dog|Bodyweight;Mountain Climber|Bodyweight;Pallof Press|Cable|i;Cable Woodchopper|Cable|i;Landmine Rotation|Barbell;Dumbbell Side Bend|Dumbbell|i`,
+'Full body':`Power Clean|Barbell;Hang Clean|Barbell;Clean and Jerk|Barbell;Clean and Press|Barbell;Clean Pull|Barbell;Snatch|Barbell;Power Snatch|Barbell;Hang Snatch|Barbell;Thruster|Barbell;Dumbbell Thruster|Dumbbell;Devil Press|Dumbbell;Man Maker|Dumbbell;Kettlebell Swing|Kettlebell;Kettlebell Clean|Kettlebell;Kettlebell Snatch|Kettlebell;Turkish Get-Up|Kettlebell;Burpee|Bodyweight;Box Jump|Bodyweight;Broad Jump|Bodyweight;Bear Crawl|Bodyweight;Medicine Ball Slam|Other;Wall Ball|Other;Battle Ropes|Other;Sled Push|Other;Sled Pull|Other;Tire Flip|Other;Sandbag Carry|Other;Yoke Walk|Other;Log Press|Other;Atlas Stone|Other`,
+Cardio:`Running|Cardio;Treadmill|Cardio;Sprints|Cardio;Walking|Cardio;Incline Walk|Cardio;Hiking|Cardio;Cycling|Cardio;Stationary Bike|Cardio;Assault Bike|Cardio;Rowing Machine|Cardio;Ski Erg|Cardio;Elliptical|Cardio;Stair Climber|Cardio;Jump Rope|Cardio;Swimming|Cardio`};
+const LIB=Object.entries(LIB_SRC).flatMap(([m,txt])=>txt.split(';').map(r=>{const [n,e,f]=r.split('|');return{n,m,e,iso:f==='i'}}));
+const LIB_BY=new Map(LIB.map(x=>[x.n.toLowerCase(),x]));
+const MUSCLE_WORDS={Chest:'pecs pec chest',Back:'lats lat back',Traps:'traps trap',Shoulders:'delts delt shoulders shoulder',Biceps:'bis bi biceps arms',Triceps:'tris tri triceps arms',Forearms:'forearms grip',Quads:'quads quad legs leg',Hamstrings:'hams ham hamstrings legs leg',Glutes:'glutes glute butt legs',Calves:'calves calf legs',Core:'abs ab core obliques','Full body':'full body olympic crossfit strongman',Cardio:'cardio conditioning'};
+const ALIAS={db:'dumbbell',dbs:'dumbbell',bb:'barbell',kb:'kettlebell',ez:'ez',ohp:'overhead press',rdl:'romanian deadlift',sldl:'stiff leg deadlift',bss:'bulgarian split squat',bp:'bench press',ghr:'glute ham raise',hspu:'handstand push up',pushup:'push up',pullup:'pull up',chinup:'chin up',situp:'sit up',dl:'deadlift',mil:'overhead press',military:'overhead press',pulldown:'pulldown',pushdown:'pushdown',skullcrusher:'skull crusher',flye:'fly',flyes:'fly',flys:'fly',lateral:'lateral',lat:'lat',bench:'bench',smith:'smith',tbar:'t bar'};
+const STAPLES=new Set(['barbell bench press','back squat','deadlift','overhead press','barbell row','pull-up','chin-up','lat pulldown','dumbbell lateral raise','romanian deadlift','leg press','hip thrust','barbell curl','dumbbell curl','hammer curl','tricep pushdown','rope pushdown','dumbbell bench press','incline dumbbell press','incline barbell bench press','seated cable row','one-arm dumbbell row','leg extension','lying leg curl','seated leg curl','standing calf raise','seated calf raise','plank','face pull','push-up','bulgarian split squat','front squat','dumbbell shoulder press','cable fly','skull crusher','hanging leg raise','walking lunge','goblet squat','hack squat','t-bar row','chest dip','kettlebell swing','power clean']);
+const norm=s=>s.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+let pkCat='All',pkW=null;
+function libSearch(q,cat){
+  const used=allNames(),usedSet=new Set(used.map(n=>n.toLowerCase()));
+  const pool=[...LIB,...used.filter(n=>!LIB_BY.has(n.toLowerCase())).map(n=>({n,m:'Your exercises',e:'Custom',iso:false}))];
+  const toks=norm(q).split(' ').filter(Boolean).flatMap(t=>norm(ALIAS[t]||t).split(' '));
+  const out=[];
+  for(const x of pool){
+    if(cat!=='All'&&x.m!==cat&&!(cat==='Your exercises'&&usedSet.has(x.n.toLowerCase())))continue;
+    const name=norm(x.n),hay=name+' '+norm(x.e)+' '+(MUSCLE_WORDS[x.m]||'')+' '+norm(x.m),compact=name.replace(/ /g,'');
+    let score=usedSet.has(x.n.toLowerCase())?30:0,ok=true;
+    for(const t of toks){
+      if((' '+name).includes(' '+t))score+=40;else if(compact.includes(t))score+=25;else if(hay.includes(t))score+=10;else{ok=false;break}}
+    if(!ok)continue;
+    if(toks.length&&name.startsWith(toks.join(' ')))score+=30;
+    if(STAPLES.has(x.n.toLowerCase()))score+=45;
+    out.push({...x,used:usedSet.has(x.n.toLowerCase()),score:score-name.length*0.05});
+  }
+  return out.sort((a,b)=>b.score-a.score||a.n.localeCompare(b.n));
+}
+function openPicker(w){pkW=w;pkCat='All';$('#pkQ').value='';$('#picker').classList.add('show');sizePicker();drawPicker();
+  setTimeout(()=>$('#pkQ').focus(),60)}
+function closePicker(){$('#picker').classList.remove('show');$('#pkQ').blur();pkW=null}
+function sizePicker(){const p=$('#picker');const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  p.style.height=(standalone?Math.max(innerHeight,Math.max(screen.width,screen.height)):innerHeight)+'px'}
+function drawPicker(){
+  const q=$('#pkQ').value.trim(),cats=['All',...(allNames().length?['Your exercises']:[]),...Object.keys(LIB_SRC)];
+  $('#pkCat').innerHTML=cats.map(c=>`<button data-c="${esc(c)}" class="${c===pkCat?'on':''}">${esc(c)}</button>`).join('');
+  let rows=libSearch(q,pkCat);
+  if(!q&&pkCat==='All'){const used=rows.filter(r=>r.used),rest=rows.filter(r=>!r.used).sort((a,b)=>a.n.localeCompare(b.n));rows=[...used,...rest]}
+  const inW=pkW?new Set(pkW.exercises.map(e=>e.name.toLowerCase())):new Set();
+  let h='';
+  const customRow=q&&!rows.some(r=>r.n.toLowerCase()===q.toLowerCase())?`<button class="pk custom" data-n="${esc(q)}"><span><b>+ Add “${esc(q)}”</b><small>Not in the list? Create it as a custom exercise</small></span></button>`:'';
+  if(customRow&&!rows.length)h+=customRow;
+  let lastHead='';
+  rows.slice(0,80).forEach(r=>{
+    const head=!q&&pkCat==='All'?(r.used?'Your exercises':'All exercises A–Z'):'';
+    if(head&&head!==lastHead){h+=`<div class="pkhead">${head}</div>`;lastHead=head}
+    const added=inW.has(r.n.toLowerCase());
+    h+=`<button class="pk${added?' added':''}" data-n="${esc(r.n)}"><span><b>${esc(r.n)}</b><small>${esc(r.m==='Your exercises'?'Custom':r.m)} · ${esc(r.e)}</small></span>${added?'<i>In workout</i>':r.used?'<i>Logged</i>':'<em>+</em>'}</button>`});
+  if(rows.length>80)h+=`<div class="pkhead" style="text-align:center">Keep typing to narrow ${rows.length-80} more</div>`;
+  if(customRow&&rows.length)h+=`<div class="pkhead">Custom</div>`+customRow;
+  if(!rows.length&&!q)h+=`<div class="empty">Nothing here yet.</div>`;
+  $('#pkList').innerHTML=h;
+}
+
 /* ---------- XP & levels ---------- */
 const RANKS=[[1,'Rookie'],[5,'Gym Rat'],[10,'Grinder'],[15,'Iron Hustler'],[20,'Heavy Hitter'],[25,'Enforcer'],[30,'Boss'],[40,'Kingpin'],[50,'Legend'],[75,'Mythic']];
 const rankFor=l=>RANKS.filter(r=>l>=r[0]).pop()[1];
@@ -408,8 +501,8 @@ function renderEditor(w,editing){
     </div>`});
   if(!w.exercises.length)h+=`<div class="empty">Add your first exercise below.</div>`;
   const names=allNames();
-  h+=`<div class="card"><form id="addEx" class="row"><input id="exName" list="exlist" placeholder="Exercise name (e.g. Bench Press)" autocomplete="off" autocapitalize="words" class="grow"><button class="pri" type="submit">Add</button></form>
-  ${names.length?`<div class="chips" id="quick">${names.slice(0,12).map(n=>`<button class="chip" data-name="${esc(n)}" style="min-height:34px">${esc(n)}</button>`).join('')}</div>`:''}</div>`;
+  h+=`<div class="card"><button class="addex" id="addExBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search or add an exercise</button>
+  ${names.length?`<div class="chips" id="quick">${names.slice(0,10).map(n=>`<button class="chip" data-name="${esc(n)}" style="min-height:34px">${esc(n)}</button>`).join('')}</div>`:''}</div>`;
   if(!editing){h+='</div>';setBar('FINISH WORKOUT',()=>finishWorkout(w))}
   $('#view').innerHTML=h;
   $('#wName').onchange=e=>{w.name=e.target.value.trim();save()};
@@ -418,7 +511,7 @@ function renderEditor(w,editing){
     $('#wDel').onclick=()=>confirmBox('Delete this workout?',()=>{db.workouts=db.workouts.filter(x=>x.id!==w.id);editId=null;save();render()})}
   else{
     $('#wDiscard').onclick=()=>confirmBox('Discard this workout? Everything logged in it will be deleted.',()=>{db.workouts=db.workouts.filter(x=>x.id!==w.id);save();render()})}
-  $('#addEx').onsubmit=e=>{e.preventDefault();addExercise(w,$('#exName').value)};
+  $('#addExBtn').onclick=()=>openPicker(w);
   $('#quick')&&($('#quick').onclick=e=>{const b=e.target.closest('[data-name]');if(b)addExercise(w,b.dataset.name)});
   $('#view').oninput=e=>{const i=e.target;if(!i.dataset.f)return;const ei=+i.closest('[data-ei]').dataset.ei,si=+i.closest('[data-si]').dataset.si;
     w.exercises[ei].sets[si][i.dataset.f]=i.value===''?'':+i.value;save()};
@@ -448,6 +541,8 @@ function renderEditor(w,editing){
   };
 }
 function addExercise(w,name){name=(name||'').trim();if(!name)return;
+  const lib=LIB_BY.get(name.toLowerCase()),k=name.toLowerCase();
+  if(lib&&lib.iso&&!S().exercises[k]&&!sessions(name).length){S().exercises[k]={repMin:S().repMin,repMax:S().repMax,inc:S().incSmall}}
   const existing=allNames().find(n=>n.toLowerCase()===name.toLowerCase());if(existing)name=existing;
   if(w.exercises.some(e=>e.name.toLowerCase()===name.toLowerCase())){toast('Already in this workout');return}
   const r=recommend(name,w);w.exercises.push({name,sets:[{weight:r.weight??'',reps:''}]});save();render();
@@ -622,6 +717,14 @@ function pinNav(){requestAnimationFrame(()=>typeof fitPanel==='function'&&fitPan
   if(sh-innerHeight>2){nav.style.bottom='auto';nav.style.top=(sh-nav.offsetHeight)+'px';document.body.style.minHeight=sh+'px'}
   else{nav.style.top='';nav.style.bottom=''}
 }
+$('#pkX').onclick=closePicker;
+$('#pkQ').oninput=drawPicker;
+$('#pkQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#pkQ').blur()}};
+$('#pkCat').onclick=e=>{const b=e.target.closest('[data-c]');if(b){pkCat=b.dataset.c;drawPicker();$('#pkList').scrollTop=0}};
+$('#pkList').onclick=e=>{const b=e.target.closest('[data-n]');if(!b||!pkW)return;const w=pkW;
+  if(w.exercises.some(x=>x.name.toLowerCase()===b.dataset.n.toLowerCase())){toast('Already in this workout');return}
+  closePicker();addExercise(w,b.dataset.n)};
+addEventListener('resize',()=>{if($('#picker').classList.contains('show'))sizePicker()});
 // Stretch the white panel down to the action bar, and park the bar just above the menu.
 function fitPanel(){
   const bar=$('#actbar'),panel=$('#panel');
