@@ -56,7 +56,7 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 .hdr{font-size:11px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;margin-bottom:-2px}
 input[type=number]{text-align:center}
 .addset{width:100%;margin-top:10px;background:transparent;border:1.5px dashed #2e2e2e;color:var(--mute);font-weight:600}
-nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(0,0,0,.82);border-top:1px solid #1a1a1a;padding:4px 6px env(safe-area-inset-bottom);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);z-index:5}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:#000;border-top:1px solid #1a1a1a;padding:4px 6px env(safe-area-inset-bottom);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);z-index:5}
 nav button{background:transparent;border-radius:0;color:var(--dim);min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-family:var(--gta);font-weight:700;font-size:14px!important;letter-spacing:.04em}
 nav button.on{color:#fff}
 nav button:active{transform:none}
@@ -119,6 +119,42 @@ tr:last-child td{border-bottom:0}
 .lvlup p{font-family:var(--gta);font-weight:700;font-size:24px;margin:6px 0 0;color:#bbb;letter-spacing:.03em}
 .lvlup small{margin-top:34px;color:#666;font-size:13px}
 button.huge{font-size:30px;min-height:74px;width:100%;border-radius:18px;letter-spacing:.04em}
+/* White main panel (Today + live workout) */
+.panel{background:#fff;color:#000;border-radius:24px;padding:18px 14px;margin:14px 0 0;position:relative}
+.panel>.lbl,.panel>.wk,.panel>.repeat,.panel>.livehead,.panel>.timer,.panel>#wName{margin-left:4px;margin-right:4px}
+.panel .lbl{font-size:12px;color:#666;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.panel .wk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.panel .wk b{display:block;font-family:var(--gta);font-weight:900;font-size:30px;line-height:1}
+.panel .wk span{font-size:12px;color:#666}
+.panel .repeat{width:calc(100% - 8px);background:#efefef;color:#000;font-weight:600;font-size:14px;min-height:46px}
+.panel h2{color:#000;margin:22px 4px 6px}
+.panel .card{background:#f2f2f2;margin:10px 0}
+.panel .muted,.panel .last,.panel .wmeta{color:#666}
+.panel .empty{color:#777}
+.panel .chev,.panel .set .n,.panel .hdr{color:#9a9a9a}
+.panel .rec{background:#e6e6e6;color:#333}.panel .rec b{color:#000}
+.panel .up{background:#000;color:#fff}.panel .hold{color:#000;box-shadow:inset 0 0 0 1.5px #000}.panel .down{background:#9a9a9a;color:#fff}
+.panel .step{background:#e3e3e3}.panel .step input{color:#000}.panel .step input:focus{background:#d6d6d6}
+.panel .step button{color:#666}.panel .step button:active{background:#000;color:#fff}
+.panel .more{background:#e3e3e3;color:#555}
+.panel .addset{border-color:#c9c9c9;color:#555}
+.panel input,.panel select{background:#e9e9e9;color:#000}.panel input::placeholder{color:#8a8a8a}.panel input:focus{border-color:#000}
+.panel button{background:#e6e6e6;color:#000}.panel button.pri{background:#000;color:#fff}
+.panel button.danger{background:transparent;color:#9a9a9a}
+.panel .chip{background:#e3e3e3;color:#222}
+.panel .linkbtn{background:transparent;color:#666}
+.livehead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel .live{font-size:12px;color:#555;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.panel .live i{width:8px;height:8px;border-radius:50%;background:#000;animation:blink 1.4s infinite}
+.panel .discard{background:transparent;color:#888;min-height:36px;padding:0 4px;font-weight:500;font-size:14px}
+.panel #wName{width:calc(100% - 8px);margin-bottom:4px}
+/* Action bar pinned above the menu; it is the bottom of the white panel */
+#actbar{position:fixed;left:0;right:0;z-index:4;padding:0 16px;pointer-events:none}
+#actbar[hidden]{display:none}
+#actbar .bar{max-width:608px;margin:0 auto;background:#fff;border-radius:0 0 24px 24px;padding:6px 14px 14px;pointer-events:auto;position:relative}
+#actbar .bar::before{content:"";position:absolute;left:0;right:0;top:-28px;height:28px;background:linear-gradient(rgba(255,255,255,0),#fff);pointer-events:none}
+#actbar button{background:#000;color:#fff}
+#actbar::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:34px;background:#000;z-index:-1}
 .hero{background:#fff;color:#000;border-radius:24px;padding:18px;margin:14px 0 12px}
 .hero .wk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:16px}
 .hero .wk b{display:block;font-family:var(--gta);font-weight:900;font-size:30px;line-height:1}
@@ -164,6 +200,7 @@ button.huge{font-size:30px;min-height:74px;width:100%;border-radius:18px;letter-
 <div class="lvlup" id="done"><h3>WORKOUT<br>COMPLETE</h3><div class="dstats" id="dStats"></div><p class="dxp" id="dXP"></p><div class="dpr" id="dPR"></div><small>Tap to continue</small></div>
 <div class="lvlup" id="lvlUp"><h3>LEVEL UP</h3><div class="big" id="luNum"></div><p id="luRank"></p><small>Tap to continue</small></div>
 <main id="view"></main>
+<div id="actbar" hidden><div class="bar"><button class="pri huge" id="actBtn"></button></div></div>
 
 <nav>
   <button data-tab="log" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Workout</button>
@@ -178,7 +215,7 @@ button.huge{font-size:30px;min-height:74px;width:100%;border-radius:18px;letter-
 
 <script>
 {
-const KEY='liftlog.v1';
+const KEY='liftlog.v1',APP_VERSION='12 (full-screen panel)';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -284,8 +321,11 @@ function render(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   updateXPBar();
   $('#exlist').innerHTML=allNames().map(n=>`<option value="${esc(n)}">`).join('');
+  setBar(null);
   ({log:renderLog,history:renderHistory,progress:renderProgress,settings:renderSettings})[tab]();
+  requestAnimationFrame(()=>fitPanel());
 }
+function setBar(label,fn){const b=$('#actbar');b.hidden=!label;if(label){$('#actBtn').textContent=label;$('#actBtn').onclick=fn}}
 
 /* ---------- Workout sessions ---------- */
 const fmtDur=ms=>{const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${m}:${String(s).padStart(2,'0')}`};
@@ -325,14 +365,13 @@ function renderHome(){
   const d=new Date(),mon=shiftDate(today(),-((d.getDay()+6)%7));
   const wk=db.workouts.filter(w=>isDone(w)&&w.date>=mon&&w.exercises.some(e=>valid(e.sets).length));
   const wkVol=wk.reduce((a,w)=>a+wStats(w).vol,0),wkMin=wk.filter(w=>w.start&&w.end).reduce((a,w)=>a+(w.end-w.start),0);
-  let h=`<div class="hero"><div class="lbl">This week</div><div class="wk"><div><b>${wk.length}</b><span>workout${wk.length===1?'':'s'}</span></div><div><b>${wkVol>=1e4?(wkVol/1000).toFixed(1)+'k':Math.round(wkVol).toLocaleString()}</b><span>${S().unit} lifted</span></div><div><b>${Math.round(wkMin/60000)}</b><span>minutes</span></div></div>
-    <button class="pri huge" id="startW">START WORKOUT</button>
-    ${last?`<button class="repeat" id="repeatW">↻  Repeat ${esc(wTitle(last).toLowerCase())} · ${esc(fmtDate(last.date))}</button>`:''}</div>`;
+  let h=`<div class="panel" id="panel"><div class="lbl">This week</div><div class="wk"><div><b>${wk.length}</b><span>workout${wk.length===1?'':'s'}</span></div><div><b>${wkVol>=1e4?(wkVol/1000).toFixed(1)+'k':Math.round(wkVol).toLocaleString()}</b><span>${S().unit} lifted</span></div><div><b>${Math.round(wkMin/60000)}</b><span>minutes</span></div></div>
+    ${last?`<button class="repeat" id="repeatW">↻  Repeat ${esc(wTitle(last).toLowerCase())} · ${esc(fmtDate(last.date))}</button>`:''}`;
   h+=`<h2>Today</h2>`;
   h+=fin.length?fin.map(wCard).join(''):`<div class="card empty" style="padding:22px">No finished workouts yet today.</div>`;
-  h+=`<button class="linkbtn" id="pastW">+ Log a past workout</button>`;
+  h+=`<button class="linkbtn" id="pastW">+ Log a past workout</button></div>`;
   $('#view').innerHTML=h;
-  $('#startW').onclick=()=>startWorkout();
+  setBar('START WORKOUT',()=>startWorkout());
   $('#repeatW')&&($('#repeatW').onclick=()=>startWorkout(last));
   $('#pastW').onclick=pastWorkout;
   $('#view').onclick=e=>{const c=e.target.closest('[data-w]');if(c){editId=c.dataset.w;render();scrollTo(0,0)}};
@@ -351,9 +390,9 @@ function renderEditor(w,editing){
       <div class="row" style="margin-top:8px"><input type="date" id="wDate" value="${w.date}" class="grow" aria-label="Workout date"></div>
       <div class="muted" style="margin-top:6px">${w.start?`Started ${fmtTime(w.start)}${w.end?` · lasted ${fmtMin(w.end-w.start)}`:''}`:'Logged without timer'}</div>
       <div class="btns"><button class="danger" id="wDel" style="border:1px solid var(--line)">Delete</button><button class="pri" id="wDone">DONE</button></div></div>`
-    :`<div class="livecard"><div class="live"><i></i>In progress · started ${fmtTime(w.start)}</div><div class="timer" id="timer">${fmtDur(Date.now()-w.start)}</div>
-      <input id="wName" value="${esc(w.name||'')}" placeholder="${esc(wTitle(w))} (tap to name)" autocapitalize="words" aria-label="Workout name">
-      <div class="btns"><button id="wDiscard">Discard</button><button class="pri" id="wFinish" style="white-space:nowrap">FINISH WORKOUT</button></div></div>`;
+    :`<div class="panel" id="panel"><div class="livehead"><div class="live"><i></i>In progress · started ${fmtTime(w.start)}</div><button id="wDiscard" class="discard">Discard</button></div>
+      <div class="timer" id="timer">${fmtDur(Date.now()-w.start)}</div>
+      <input id="wName" value="${esc(w.name||'')}" placeholder="${esc(wTitle(w))} (tap to name)" autocapitalize="words" aria-label="Workout name">`;
   w.exercises.forEach((ex,ei)=>{
     const r=recommend(ex.name,w),ls=lastSummary(ex.name,w);
     h+=`<div class="card" data-ei="${ei}">
@@ -371,13 +410,13 @@ function renderEditor(w,editing){
   const names=allNames();
   h+=`<div class="card"><form id="addEx" class="row"><input id="exName" list="exlist" placeholder="Exercise name (e.g. Bench Press)" autocomplete="off" autocapitalize="words" class="grow"><button class="pri" type="submit">Add</button></form>
   ${names.length?`<div class="chips" id="quick">${names.slice(0,12).map(n=>`<button class="chip" data-name="${esc(n)}" style="min-height:34px">${esc(n)}</button>`).join('')}</div>`:''}</div>`;
-  if(!editing&&w.exercises.length)h+=`<button class="pri huge" id="wFinish2" style="margin:6px 0 12px">FINISH WORKOUT</button>`;
+  if(!editing){h+='</div>';setBar('FINISH WORKOUT',()=>finishWorkout(w))}
   $('#view').innerHTML=h;
   $('#wName').onchange=e=>{w.name=e.target.value.trim();save()};
   if(editing){$('#wDone').onclick=()=>{editId=null;cleanup();save();render();scrollTo(0,0)};
     $('#wDate').onchange=e=>{if(e.target.value){w.date=e.target.value;save();xpState=computeXP();render()}};
     $('#wDel').onclick=()=>confirmBox('Delete this workout?',()=>{db.workouts=db.workouts.filter(x=>x.id!==w.id);editId=null;save();render()})}
-  else{$('#wFinish').onclick=()=>finishWorkout(w);$('#wFinish2')&&($('#wFinish2').onclick=()=>finishWorkout(w));
+  else{
     $('#wDiscard').onclick=()=>confirmBox('Discard this workout? Everything logged in it will be deleted.',()=>{db.workouts=db.workouts.filter(x=>x.id!==w.id);save();render()})}
   $('#addEx').onsubmit=e=>{e.preventDefault();addExercise(w,$('#exName').value)};
   $('#quick')&&($('#quick').onclick=e=>{const b=e.target.closest('[data-name]');if(b)addExercise(w,b.dataset.name)});
@@ -552,7 +591,7 @@ function renderSettings(){
     <div class="btns"><button id="bFile">Import from file</button><button class="pri" id="bRestore">Restore pasted</button></div>
     <input type="file" id="fileIn" accept=".json,application/json,text/plain" hidden></div>
     <div class="card"><button class="danger" id="wipe" style="width:100%">Erase all data</button></div>
-    <p class="muted" style="text-align:center">${db.workouts.length} workouts · ${allNames().length} exercises${memOnly?' · storage unavailable, data will not be kept':''}</p>`;
+    <p class="muted" style="text-align:center">${db.workouts.length} workouts · ${allNames().length} exercises${memOnly?' · storage unavailable, data will not be kept':''}<br>App version ${APP_VERSION}</p>`;
   const num=(id,k)=>$(id).onchange=e=>{const v=+e.target.value;if(v>0){st[k]=v;save();toast('Saved')}};
   $('#sUnit').onchange=e=>{st.unit=e.target.value;save();render()};
   num('#sMin','repMin');num('#sMax','repMax');num('#sInc','inc');num('#sSmall','incSmall');
@@ -575,7 +614,7 @@ document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-tab]')
 render();
 // iOS Home Screen bug: bottom:0 stops short of the real screen bottom. Pin the nav from the top using the true screen height instead.
 const nav=document.querySelector('nav');
-function pinNav(){
+function pinNav(){requestAnimationFrame(()=>typeof fitPanel==='function'&&fitPanel());
   const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   if(!standalone){nav.style.top='';nav.style.bottom='';return}
   const portrait=matchMedia('(orientation: portrait)').matches;
@@ -583,7 +622,17 @@ function pinNav(){
   if(sh-innerHeight>2){nav.style.bottom='auto';nav.style.top=(sh-nav.offsetHeight)+'px';document.body.style.minHeight=sh+'px'}
   else{nav.style.top='';nav.style.bottom=''}
 }
-pinNav();
+// Stretch the white panel down to the action bar, and park the bar just above the menu.
+function fitPanel(){
+  const bar=$('#actbar'),panel=$('#panel');
+  if(bar.hidden){document.body.style.paddingBottom='';return}
+  const navTop=nav.getBoundingClientRect().top,barBottom=navTop-8;
+  bar.style.top=(barBottom-bar.offsetHeight)+'px';
+  document.body.style.paddingBottom=Math.max(0,innerHeight-barBottom)+'px';
+  if(panel){const top=panel.getBoundingClientRect().top+scrollY;panel.style.minHeight=Math.max(0,barBottom-top)+'px';panel.style.paddingBottom=(bar.offsetHeight+14)+'px'}
+}
+pinNav();fitPanel();
+addEventListener('resize',()=>requestAnimationFrame(fitPanel));
 addEventListener('resize',pinNav);addEventListener('orientationchange',()=>setTimeout(pinNav,300));
 window.visualViewport&&visualViewport.addEventListener('resize',pinNav);
 document.addEventListener('focusout',()=>setTimeout(pinNav,350));

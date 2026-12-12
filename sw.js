@@ -1,5 +1,5 @@
 // Caches the app so it opens with no internet connection.
-const CACHE = 'liftlog-v10';
+const CACHE = 'liftlog-v12';
 const FILES = ['./', './index.html', './manifest.json', './icon-180.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
