@@ -204,6 +204,21 @@ button.addex svg{width:20px;height:20px;flex:none}
 .pk.added{opacity:.45}
 .pk.custom b{font-family:var(--gta);font-weight:900;font-size:20px;letter-spacing:.02em}
 .pkhead{font-size:12px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;padding:16px 2px 6px}
+.cal h2{margin:0;font-size:26px;text-align:center;flex:1}
+.calhead{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.calnav{width:44px;min-height:44px;padding:0;font-size:24px;background:var(--raise);color:#fff}
+.calnav:disabled{opacity:.25}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calgrid.wk div{text-align:center;font-size:12px;color:var(--dim);font-weight:600;padding-bottom:4px}
+.cd{position:relative;aspect-ratio:1;border-radius:12px;background:var(--raise);display:flex;align-items:center;justify-content:center}
+.cd span{font-size:15px;font-weight:600;color:#cfcfcf}
+.cd.blank{background:transparent}
+.cd.future{background:transparent}.cd.future span{color:#3a3a3a}
+.cd.today{box-shadow:inset 0 0 0 2px #fff}.cd.today span{color:#fff}
+.cd.hit span{color:#fff;opacity:.35;font-size:13px;position:absolute;top:4px;left:7px}
+.cd svg{width:72%;height:72%;fill:none;stroke:#35e81f;stroke-width:3.4;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(53,232,31,.45))}
+.calfoot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:14px;color:var(--mute)}
+.calfoot b{font-family:var(--gta);font-weight:900;font-size:22px;color:#fff;margin-right:3px}
 @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 .ranks{display:grid;gap:4px;margin-top:8px}
 .ranks div{display:flex;justify-content:space-between;padding:10px 12px;border-radius:12px;font-size:15px;background:#181818}
@@ -240,7 +255,7 @@ button.addex svg{width:20px;height:20px;flex:none}
 
 <script>
 {
-const KEY='liftlog.v1',APP_VERSION='13 (exercise library)';
+const KEY='liftlog.v1',APP_VERSION='14 (workout calendar)';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -443,6 +458,9 @@ function finishWorkout(w){
     if(al>bl){$('#luNum').textContent=al;$('#luRank').textContent=rankFor(al);$('#lvlUp').classList.add('show')}};
   updateXPBar();render();scrollTo(0,0)}
 setInterval(()=>{const t=$('#timer'),a=active();if(t&&a)t.textContent=fmtDur(Date.now()-a.start)},1000);
+let lastDay=today();
+const dayCheck=()=>{if(today()!==lastDay){lastDay=today();render()}};
+setInterval(dayCheck,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
 
 function renderLog(){
   let ed=editId?db.workouts.find(w=>w.id===editId):null;if(editId&&!ed)editId=null;
@@ -591,6 +609,29 @@ function ovSeries(metric){const u=S().unit;
   const pts=ws.map(w=>{const all=w.ex.flat();return{date:w.date,y:{vol:all.reduce((a,x)=>a+(+x.weight||0)*(+x.reps),0),sets:all.length,reps:all.reduce((a,x)=>a+(+x.reps),0)}[metric],note:`${w.ex.length} exercises · ${all.length} sets`}});
   return{pts:pts.filter(p=>inRange(p.date)),unit:{vol:u,sets:'sets',reps:'reps'}[metric],type:'line'}}
 
+/* ---------- Workout calendar ---------- */
+let calMonth=null; // 'YYYY-MM' being viewed; null = this month
+function calendarCard(){
+  const t=today(),ym=calMonth||t.slice(0,7),[Y,M]=ym.split('-').map(Number);
+  const days=new Set(db.workouts.filter(w=>isDone(w)&&w.exercises.some(e=>valid(e.sets).length)).map(w=>w.date));
+  const first=new Date(Y,M-1,1),dim=new Date(Y,M,0).getDate(),lead=first.getDay(); // Sunday first
+  const key=d=>`${Y}-${String(M).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  let cells='',count=0;
+  for(let i=0;i<lead;i++)cells+='<div class="cd blank"></div>';
+  for(let d=1;d<=dim;d++){const k=key(d),hit=days.has(k);if(hit)count++;
+    cells+=`<div class="cd${k===t?' today':''}${k>t?' future':''}${hit?' hit':''}"><span>${d}</span>${hit?'<svg viewBox="0 0 24 24" aria-label="Workout logged"><path d="M6 6l12 12M18 6L6 18"/></svg>':''}</div>`}
+  // current streak in days (today or yesterday must have a workout)
+  let streak=0,c=days.has(t)?t:shiftDate(t,-1);while(days.has(c)){streak++;c=shiftDate(c,-1)}
+  const title=first.toLocaleDateString(undefined,{month:'long',year:'numeric'}),isNow=ym===t.slice(0,7);
+  return`<div class="card cal"><div class="calhead"><button class="calnav" id="calPrev" aria-label="Previous month">‹</button><h2>${esc(title)}</h2><button class="calnav" id="calNext" aria-label="Next month" ${isNow?'disabled':''}>›</button></div>
+    <div class="calgrid wk">${['S','M','T','W','T','F','S'].map(x=>`<div>${x}</div>`).join('')}</div>
+    <div class="calgrid">${cells}</div>
+    <div class="calfoot"><span><b>${count}</b> workout day${count===1?'':'s'} ${isNow?'this month':'in '+esc(first.toLocaleDateString(undefined,{month:'long'}))}</span>${isNow?`<span><b>${streak}</b> day streak</span>`:`<button class="linkbtn" id="calNow" style="width:auto;margin:0;min-height:32px">Back to today</button>`}</div></div>`}
+function bindCalendar(){
+  const go=n=>{const [Y,M]=(calMonth||today().slice(0,7)).split('-').map(Number),d=new Date(Y,M-1+n,1);
+    const ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');calMonth=ym>=today().slice(0,7)?null:ym;render()};
+  $('#calPrev')&&($('#calPrev').onclick=()=>go(-1));$('#calNext')&&($('#calNext').onclick=()=>go(1));
+  $('#calNow')&&($('#calNow').onclick=()=>{calMonth=null;render()})}
 function renderProgress(){
   $('#title').textContent='Progress';
   const names=allNames();
@@ -607,6 +648,7 @@ function renderProgress(){
   h+=seg('pMetric',progMode==='ex'?EX_METRICS:OV_METRICS,progMode==='ex'?exMetric:ovMetric)+
     `<div class="readout"><div><span class="muted" id="roDate"></span><b id="roVal"></b><span class="muted" id="roNote"></span></div><div class="delta">${delta?`<span class="muted">${esc(progRange==='All'?'All time':'Last '+progRange)}</span><b>${esc(delta)}</b>`:''}</div></div>
     <div class="fig big"><svg id="chart" aria-label="${esc(label)} chart"></svg></div>`+seg('pRange',RANGES.map(r=>[r[0],r[0]]),progRange).replace('class="seg"','class="seg range"')+`</div>`;
+  h+=calendarCard();
   if(progMode==='ex'){
     const u=S().unit,all=sessions(progEx).reverse(),c=exCfg(progEx),r=recommend(progEx,null);
     const best=all.length?Math.max(...all.map(s=>Math.max(...s.sets.map(x=>e1rm(+x.weight||0,+x.reps))))):0;
@@ -635,7 +677,7 @@ function renderProgress(){
     const setCfg=()=>{const k=progEx.toLowerCase(),c=exCfg(progEx);S().exercises[k]={repMin:+$('#cMin').value||c.repMin,repMax:+$('#cMax').value||c.repMax,inc:+$('#cInc').value||c.inc};save();render()};
     ['#cMin','#cMax','#cInc'].forEach(id=>$(id).onchange=setCfg)}
   $('#view').oninput=null;
-  drawChart(ser);
+  drawChart(ser);bindCalendar();
 }
 function drawChart(ser){
   const s=$('#chart');if(!s)return;if(chartRO){chartRO.disconnect();chartRO=null}
